@@ -1,9 +1,0 @@
-# kubectl apply -k deploy/k8s     (create the Secret first, see secret.example.yaml)
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-namespace: private-ai-fleet
-resources:
-  - namespace.yaml
-  - configmap.yaml
-  - router.yaml
-  - agent-daemonset.yaml

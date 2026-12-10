@@ -1,3 +1,0 @@
-apiVersion: 1
-providers:
-  - {name: fleet, folder: Private AI Fleet, type: file, options: {path: /var/lib/grafana/dashboards}}
