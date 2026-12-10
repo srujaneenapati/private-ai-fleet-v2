@@ -1,0 +1,10 @@
+{
+  "saved": "2026-12-10 12:03:53",
+  "nodes": {},
+  "owners": {},
+  "desired": {
+    "qwen3b": 2,
+    "qwen": 1,
+    "gemma": 1
+  }
+}

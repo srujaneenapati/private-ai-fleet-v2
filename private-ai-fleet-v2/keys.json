@@ -1,0 +1,16 @@
+{
+  "keys": [
+    {
+      "name": "admin",
+      "team": "admin",
+      "hash": "9750d765da1462703c36bf4e97d9c0fb1c6ad45028c225359c8c672618fd1e85",
+      "prefix": "sk-fleet-YTWv...",
+      "daily_limit": null,
+      "models": null,
+      "role": "admin",
+      "admin": true,
+      "created": "2026-12-10 12:00"
+    }
+  ],
+  "agent_token_hash": "c32753b9c4f2f07c1454ba01b5848c98cd62e5d326f1492e607e75bca95705a4"
+}

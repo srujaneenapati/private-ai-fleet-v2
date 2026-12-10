@@ -1,0 +1,9 @@
+# Scrape config for a Prometheus running in the cluster (add to its scrape_configs).
+# Mount the fleet-secrets Secret key "metrics-token" into the Prometheus pod at the path below.
+- job_name: private-ai-fleet
+  metrics_path: /metrics
+  authorization:
+    type: Bearer
+    credentials_file: /etc/prometheus/secrets/fleet/metrics-token
+  static_configs:
+    - targets: ["fleet-router.private-ai-fleet.svc:9000"]
