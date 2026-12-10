@@ -1,0 +1,12 @@
+# Agent image for Linux GPU/CPU servers: llama.cpp's official server image plus the fleet agent.
+# For NVIDIA use the CUDA tag (ghcr.io/ggml-org/llama.cpp:server-cuda) and run with --gpus all.
+ARG LLAMA_IMAGE=ghcr.io/ggml-org/llama.cpp:server
+FROM ${LLAMA_IMAGE}
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+WORKDIR /fleet
+COPY agent.py .
+# llama.cpp images keep the binary at /app/llama-server
+ENV LLAMA_SERVER=/app/llama-server ROLE=backbone PYTHONUNBUFFERED=1
+# Containers have no keyboard/mouse owner: run as an always-available backbone machine.
+ENTRYPOINT ["python3", "agent.py"]

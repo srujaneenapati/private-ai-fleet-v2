@@ -1,0 +1,502 @@
+{
+ "title": "Private AI Fleet",
+ "uid": "private-ai-fleet",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "10s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "tags": [
+  "private-ai-fleet"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Availability (5 min SLO window)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "fleet_slo_availability",
+     "legendFormat": "availability"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Error-budget burn rate",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "fleet_slo_error_budget_burn_rate",
+     "legendFormat": "burn"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "TTFT p95 (SLO window)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "fleet_slo_ttft_p95_s",
+     "legendFormat": "p95"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Active router",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(fleet_router_active)",
+     "legendFormat": "active"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Output tokens per second",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(rate(fleet_tokens_total{kind=\"completion\"}[1m])) by (model)",
+     "legendFormat": "{{model}}"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Requests per second by outcome",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(rate(fleet_requests_total[1m])) by (status)",
+     "legendFormat": "{{status}}"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Time to first token (p50 / p95 / p99)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum(rate(fleet_ttft_seconds_bucket[5m])) by (le))",
+     "legendFormat": "p50"
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.95, sum(rate(fleet_ttft_seconds_bucket[5m])) by (le))",
+     "legendFormat": "p95"
+    },
+    {
+     "refId": "C",
+     "expr": "histogram_quantile(0.99, sum(rate(fleet_ttft_seconds_bucket[5m])) by (le))",
+     "legendFormat": "p99"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Time per output token (p50 / p95)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 12,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum(rate(fleet_tpot_seconds_bucket[5m])) by (le))",
+     "legendFormat": "p50"
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.95, sum(rate(fleet_tpot_seconds_bucket[5m])) by (le))",
+     "legendFormat": "p95"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Prediction accuracy (actual / predicted, p50 and p90)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 20,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum(rate(fleet_prediction_error_ratio_bucket[15m])) by (le))",
+     "legendFormat": "p50"
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.9, sum(rate(fleet_prediction_error_ratio_bucket[15m])) by (le))",
+     "legendFormat": "p90"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "KV cache: share of prompt tokens reused",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 20,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(rate(fleet_tokens_total{kind=\"cached\"}[5m])) / sum(rate(fleet_tokens_total{kind=\"prompt\"}[5m]))",
+     "legendFormat": "reused"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Failovers and hedges",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(rate(fleet_failovers_total[5m]))*60",
+     "legendFormat": "failovers / min"
+    },
+    {
+     "refId": "B",
+     "expr": "sum(rate(fleet_hedges_total[5m])) by (result)*60",
+     "legendFormat": "hedge {{result}} / min"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Copies per deployment (desired vs running)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 28,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "fleet_deployment_desired_copies",
+     "legendFormat": "{{deployment}} desired"
+    },
+    {
+     "refId": "B",
+     "expr": "fleet_deployment_running_copies",
+     "legendFormat": "{{deployment}} running"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Requests in flight per node",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "fleet_node_inflight",
+     "legendFormat": "{{node}}"
+    },
+    {
+     "refId": "B",
+     "expr": "fleet_batch_waiting",
+     "legendFormat": "batch waiting in router"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Learned decode speed per node",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 36,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "fleet_node_decode_tokens_per_second",
+     "legendFormat": "{{node}}"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Node health (speed vs its best)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 44,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "fleet_node_health_ratio",
+     "legendFormat": "{{node}}"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "Machine memory pressure",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fleetprom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 44,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "fleet_machine_memory_pressure",
+     "legendFormat": "{{machine}}"
+    }
+   ]
+  }
+ ],
+ "templating": {
+  "list": []
+ }
+}

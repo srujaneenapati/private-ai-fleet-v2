@@ -1,0 +1,33 @@
+# One agent per node labelled  kubectl label node NODE fleet.ai/agent=true
+# The router reaches each agent's llama-server at the pod IP it heartbeats from.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fleet-agent
+  namespace: private-ai-fleet
+spec:
+  selector: {matchLabels: {app: fleet-agent}}
+  template:
+    metadata:
+      labels: {app: fleet-agent}
+    spec:
+      nodeSelector: {fleet.ai/agent: "true"}
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: agent
+          image: private-ai-fleet/agent:latest      # GPU nodes: build with LLAMA_IMAGE=...:server-cuda
+          env:
+            - {name: ROUTER, value: "http://fleet-router.private-ai-fleet.svc:9000"}
+            - {name: AGENT_TOKEN, valueFrom: {secretKeyRef: {name: fleet-secrets, key: agent-token}}}
+            - {name: MACHINE, valueFrom: {fieldRef: {fieldPath: spec.nodeName}}}
+            - {name: ROLE, value: backbone}
+            - {name: MODEL_RAM_GB, value: "12"}
+          resources:
+            requests: {cpu: "2", memory: 4Gi}
+            limits: {memory: 16Gi}
+            # GPU nodes with the NVIDIA device plugin:
+            # limits: {memory: 16Gi, nvidia.com/gpu: 1}
+          volumeMounts: [{name: models, mountPath: /root/.cache}]
+      volumes:
+        - name: models                              # downloaded model files survive pod restarts
+          hostPath: {path: /var/lib/private-ai-fleet/models, type: DirectoryOrCreate}
